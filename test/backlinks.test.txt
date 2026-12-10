@@ -2,33 +2,43 @@ Test Report — backlinks (anp-34)
 
 Metric              Result
 -------------------- ------------------------------
-Total test suites    6 passed
-Total tests          54
-Passed               54
+Total test suites    7 passed
+Total tests          91
+Passed               91
 Failed               0
 Skipped              0
-Confidence Score     9/10
+Confidence Score     9.5/10
 Regression Coverage  Yes
 
 Suite breakdown
 ---------------
-backlinks.test.js          PASS (3 tests)  entry shape + delegation + UUID guard propagation
-constants.test.js          PASS (5 tests)  exact constant values, actions sync
-formatBacklinks.test.js    PASS (15 tests) happy path, null/empty/non-array edges, no-throw robustness
-backlinksApi.test.js       PASS (14 tests) wrapper args/returns, null alert passthrough, contextual errors with cause
-downloadMarkdown.test.js   PASS (6 tests)  blob content/type, anchor lifecycle, filename sanitization regression
-noteOption.test.js         PASS (11 tests) insert/download flows, empty+null lists, dismiss no-op, missing UUID, regressions
+bundleSync.test.js         PASS (2 tests)  bundle freshness markers + removed legacy strings
+backlinks.test.js          PASS (4 tests)  entry shape, delegation, UUID guard, not-found alert
+constants.test.js          PASS (8 tests)  exact constants, message builders, actions sync
+formatBacklinks.test.js    PASS (20 tests) formatting, tag join, newline/rule normalization, failure sections
+backlinksApi.test.js       PASS (25 tests) wrappers, progress, rollback, non-Error details, contextual errors
+downloadMarkdown.test.js   PASS (12 tests) saveFile preference, anchor fallback, sanitizer hardening, try/finally
+noteOption.test.js         PASS (20 tests) insert/download, guards, degradation, size limit, index actions
 
 Regression verification
 -----------------------
-- Null backlink list no longer crashes (pre-refactor .length TypeError) -> friendly alert. PASS
-- API errors rethrown as "Backlinks: failed to ...: <msg>" with original error preserved as cause. PASS
-- Download filename sanitization (SECURITY.md Warning 1 fix): hostile names neutralized, normal names unchanged. PASS
-- Report text byte-identical to pre-refactor output across insert/download flows. PASS
+- findNote returning null -> friendly "Note not found" alert. PASS
+- note.name null -> "Untitled" title and filename. PASS
+- 100k insert limit -> Insert refused with actionable guidance. PASS
+- insert failure -> freshly created note deleted (orphan cleanup). PASS
+- createNote without a UUID -> clear contextual error, insert skipped. PASS
+- non-array backlink result -> treated as no backlinks. PASS
+- one source failure -> report kept with a per-source warning section. PASS
+- alert index return (0/1) -> mapped to insert/download. PASS
+- filename sanitizer hardening (control chars, trailing dots, reserved names, length). PASS
+- report formatting: comma-separated tags, target trailer terminology, rule escaping. PASS
+- API errors rethrown as "Backlinks: failed to ...: <detail>" with cause preserved. PASS
+- bundle contains current symbols and no removed legacy strings. PASS
 
 Notes
 -----
 - Run: $env:NODE_OPTIONS="--experimental-vm-modules"; npx jest "anp-34-backlinks/test" --verbose
 - Raw output: backlinks.test.log (this directory)
 - ESM note: the jest object is imported from "@jest/globals" (not injected as a global in ESM mode).
-- No source bugs found; no source files were modified by this test run.
+- ESLint: clean for backlinks.js, lib/ and test/.
+- Bundle: regenerated with `node esbuild.js 34`; bundleSync.test.js guards against drift.
