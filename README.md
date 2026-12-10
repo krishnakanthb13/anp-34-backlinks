@@ -4,6 +4,8 @@ See every note that links to the current note — with the linking excerpts — 
 
 ## Quick Start
 
+**Install:** [Amplenote Plugins](https://www.amplenote.com/plugins/1DgLo7APBXccjjgvTeZiWtVc) — or install manually:
+
 1. **Create a Plugin Note**: Create a new note in Amplenote (e.g., named "Backlinks Plugin").
 2. **Setup Metadata Table**: At the very top of the note, create a table with the following rows:
 
@@ -52,6 +54,7 @@ To change these, edit `lib/constants.js` and rebuild (below).
 - **[DESIGN_PHILOSOPHY.md](./DESIGN_PHILOSOPHY.md)** — why the plugin is shaped the way it is.
 - **[SECURITY.md](./SECURITY.md)** — security audit, including the download-filename sanitization fix and accepted-warning dispositions.
 - **[ds.md](./ds.md)** — code audit & remediation record: findings F1–F19, their fixes, verification results, and known follow-ups.
+- **Video walkthrough:** [Watch on YouTube](https://youtu.be/RQszf7PUsMA)
 
 ### Development
 
@@ -72,7 +75,7 @@ npx eslint "anp-34-backlinks/backlinks.js" "anp-34-backlinks/lib" "anp-34-backli
 
 Contributions follow the repo-wide plugin lifecycle: modularize → refactor → prettify → security → test → bundle. Keep the entry file slim, `app.*` calls confined to `lib/backlinksApi.js`, and formatting pure in `lib/formatBacklinks.js`.
 
-No `LICENSE` file exists in this plugin directory yet — see the repository root for licensing.
+Licensed under the GNU General Public License v3.0 — see [LICENSE](./LICENSE) (Copyright (C) 2026 Krishna Kanth B).
 
 ## Changelog
 
