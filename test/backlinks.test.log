@@ -1,0 +1,98 @@
+PASS anp-34-backlinks/test/noteOption.test.js
+  noteOption — Happy Path
+    √ shows the exact report and inserts it into a new note on 'insert' (28 ms)
+    √ downloads the exact report as '<note name>.md' on 'download' (2 ms)
+  noteOption — Edge Cases
+    √ alerts 'Note has no backlinks' when the backlink list is empty (3 ms)
+    √ does nothing when the user dismisses the alert (null action) (2 ms)
+    √ does nothing for an unknown action value (1 ms)
+  noteOption — Error Handling
+    √ throws a clear error when noteUUID is missing and never calls the API (17 ms)
+    √ propagates contextual errors from the API layer (1 ms)
+    √ propagates contextual content-load errors naming the source note (1 ms)
+  noteOption — Regression
+    √ does not crash on a null backlink list (regression: pre-guard .length crash) (1 ms)
+    √ sanitizes a hostile note name in the downloaded filename (security fix) (1 ms)
+    √ preserves the contextual error cause through the handler (refactor regression) (1 ms)
+
+PASS anp-34-backlinks/test/downloadMarkdown.test.js
+  downloadMarkdown — Happy Path
+    √ downloads the content as a markdown blob with the given filename (27 ms)
+    √ appends, clicks, removes the anchor and revokes the object URL (3 ms)
+  downloadMarkdown — Edge Cases
+    √ downloads empty content without throwing (1 ms)
+    √ treats a null filename as an empty download name (1 ms)
+  downloadMarkdown — Regression
+    √ replaces path separators and invalid filename characters (security fix) (1 ms)
+    √ leaves normal filenames unchanged (1 ms)
+
+PASS anp-34-backlinks/test/backlinksApi.test.js
+  findNoteByUuid — Happy Path
+    √ calls app.findNote with a uuid handle and returns the note (22 ms)
+  getBacklinkHandles — Happy Path
+    √ calls app.getNoteBacklinks with the target handle (2 ms)
+  getBacklinkContents — Happy Path
+    √ calls app.getNoteBacklinkContents with target and source handles (2 ms)
+  promptBacklinkAction — Happy Path
+    √ alerts with the report, actions, and plugin preface (2 ms)
+  promptBacklinkAction — Edge Cases
+    √ passes through null when the user dismisses the alert (1 ms)
+  showNoBacklinksAlert — Happy Path
+    √ alerts with only the no-backlinks message (3 ms)
+  createBacklinksNote — Happy Path
+    √ creates the suffixed note with report tags, then inserts the report (1 ms)
+  backlinksApi — Error Handling
+    √ wraps findNote failures with context and preserves the cause (1 ms)
+    √ wraps getNoteBacklinks failures with context (6 ms)
+    √ wraps getNoteBacklinkContents failures with the source note name (1 ms)
+    √ wraps alert failures with context (1 ms)
+    √ does not swallow createNote failures and skips the insert (2 ms)
+    √ wraps insertNoteContent failures with context (1 ms)
+  backlinksApi — Regression
+    √ never swallows API errors (regression: contextual rethrow with cause) (2 ms)
+
+PASS anp-34-backlinks/test/backlinks.test.js
+  backlinks entry — Happy Path
+    √ exports a plugin object exposing only noteOption (3 ms)
+    √ delegates noteOption calls to the handler (empty backlinks alert) (2 ms)
+  backlinks entry — Edge Cases
+    √ propagates the missing-UUID guard from the handler (13 ms)
+
+PASS anp-34-backlinks/test/constants.test.js
+  constants — Happy Path
+    √ defines the exact alert texts (3 ms)
+    √ defines the insert/download action values and actions list (2 ms)
+    √ defines the report note title suffix and tags (1 ms)
+    √ defines the separators and download constants (1 ms)
+  constants — Edge Cases
+    √ keeps BACKLINK_ACTIONS values in sync with the ACTION_* constants (1 ms)
+
+PASS anp-34-backlinks/test/formatBacklinks.test.js
+  formatBacklinkEntry — Happy Path
+    √ formats name, tags, and excerpts joined by blank lines (2 ms)
+    √ formats an empty tags array as an empty tag list (1 ms)
+  formatBacklinkEntry — Edge Cases
+    √ returns a trailing blank line when contents are empty
+    √ defaults name and tags when the handle is null (1 ms)
+    √ defaults tags when the handle has no tags property
+    √ renders empty contents when contents are null
+    √ passes through a non-array contents value as a string
+  formatSourceTrailer — Happy Path
+    √ formats the quoted source trailer ending with the rule separator
+  formatSourceTrailer — Edge Cases
+    √ defaults all fields when the handle is null (1 ms)
+  joinBacklinkSections — Happy Path
+    √ joins sections with the horizontal-rule separator
+    √ returns a single section unchanged (1 ms)
+  joinBacklinkSections — Edge Cases
+    √ returns an empty string for an empty sections array
+    √ returns an empty string for non-array input
+  format helpers — Error Handling
+    √ does not throw on null handles or contents (1 ms)
+    √ stringifies non-array numeric contents instead of throwing
+
+Test Suites: 6 passed, 6 total
+Tests:       54 passed, 54 total
+Snapshots:   0 total
+Time:        3.484 s, estimated 5 s
+Ran all test suites matching /anp-34-backlinks\\test/i.
