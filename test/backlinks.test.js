@@ -29,10 +29,20 @@ describe("backlinks entry — Happy Path", () => {
 
 describe("backlinks entry — Edge Cases", () => {
   it("propagates the missing-UUID guard from the handler", async () => {
-    const app = makeMockApp();
-    await expect(plugin.noteOption(app, "")).rejects.toThrow(
-      "Backlinks: noteUUID is required",
+    for (const badUuid of ["", "   "]) {
+      const app = makeMockApp();
+      await expect(plugin.noteOption(app, badUuid)).rejects.toThrow(
+        "Backlinks: noteUUID is required",
+      );
+      expect(app.findNote).not.toHaveBeenCalled();
+    }
+  });
+
+  it("shows the not-found alert when the note no longer exists", async () => {
+    const app = makeMockApp({ findNote: jest.fn(async () => null) });
+    await expect(plugin.noteOption(app, "gone")).resolves.toBeUndefined();
+    expect(app.alert).toHaveBeenCalledWith(
+      "Note not found (it may have been deleted)",
     );
-    expect(app.findNote).not.toHaveBeenCalled();
   });
 });

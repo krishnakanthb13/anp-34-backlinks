@@ -2,12 +2,12 @@
 
 | Metric              | Result                        |
 |:--------------------|:------------------------------|
-| Total test suites   | 6 ✅                          |
-| Total tests         | 54                            |
-| Passed              | 54 ✅                         |
+| Total test suites   | 7 ✅                          |
+| Total tests         | 91                            |
+| Passed              | 91 ✅                         |
 | Failed              | 0 ❌                          |
 | Skipped             | 0 ⚠️                          |
-| Confidence Score    | 9/10                          |
+| Confidence Score    | 9.5/10                        |
 | Regression Coverage | Yes                           |
 
 **Run command:** `$env:NODE_OPTIONS="--experimental-vm-modules"; npx jest "anp-34-backlinks/test" --verbose`
@@ -17,25 +17,40 @@
 
 | Suite | Tests | Coverage |
 |---|---|---|
-| `backlinks.test.js` (entry) | 3 ✅ | Plugin shape (`{ noteOption }` only), delegation smoke test, missing-UUID guard propagation |
-| `constants.test.js` | 5 ✅ | Exact alert texts, action values/list, suffix/tags, separators, MIME/extension; `BACKLINK_ACTIONS` ↔ `ACTION_*` sync |
-| `formatBacklinks.test.js` | 15 ✅ | Happy-path formatting (entry/trailer/join), empty tags/contents, null handles, missing tags, null/non-array contents and sections, no-throw robustness |
-| `backlinksApi.test.js` | 14 ✅ | Each wrapper's `app.*` arguments and returns, insert ordering, null-alert passthrough, contextual errors with preserved `cause` for every failure point (find, backlinks, contents, alert, create, insert) |
-| `downloadMarkdown.test.js` | 6 ✅ | Blob content/MIME type, anchor append→click→remove lifecycle, object-URL revocation, empty/null edges, filename sanitization |
-| `noteOption.test.js` | 11 ✅ | Insert flow (byte-exact report, title/tags, inserted content), download flow, empty list alert, dismiss/unknown-action no-ops, missing-UUID throws, contextual error propagation |
+| `bundleSync.test.js` | 2 ✅ | Bundle contains current symbols; removed legacy strings are absent |
+| `backlinks.test.js` (entry) | 4 ✅ | Plugin shape (`{ noteOption }` only), delegation, missing/whitespace UUID guard, not-found alert |
+| `constants.test.js` | 8 ✅ | Exact constants, progress/too-large message builders, limits, `BACKLINK_ACTIONS` ↔ `ACTION_*` sync |
+| `formatBacklinks.test.js` | 20 ✅ | Entry/trailer/join, comma-separated tags, single-line normalization, horizontal-rule escaping, failure sections, null/empty/non-array edges |
+| `backlinksApi.test.js` | 25 ✅ | Wrapper args/returns, progress helper, delete/rollback, non-Error details, contextual errors with `cause` |
+| `downloadMarkdown.test.js` | 12 ✅ | `app.saveFile` preference, anchor fallback lifecycle, try/finally revoke, sanitizer hardening |
+| `noteOption.test.js` | 20 ✅ | Insert/download, null note/name, non-array handles, per-source degradation, 100k guard, index actions |
 
 ## Regression Verification
 
 | Regression | Origin | Status |
 |---|---|---|
-| Null backlink list crashed at `sourceNoteHandles.length` | Pre-refactor `noteOption` | ✅ Fixed behavior locked in: friendly "Note has no backlinks" alert |
-| Raw API errors propagated without context | Pre-refactor `backlinksApi` | ✅ Locked in: `Backlinks: failed to …: <msg>` with original error as `cause`, nothing swallowed |
-| Unsanitized note name in download filename (SECURITY.md Warning 1) | Security audit | ✅ Locked in: `/ \ < > : " \| ? *` → `-`; normal names unchanged |
-| Report formatting drift through refactor/prettify | Modularize → refactor → prettify chain | ✅ Locked in: byte-exact expected report asserted in insert and download flows |
+| `findNote` returns null → null deref on `noteHandle.name` | Audit F1 | ✅ Fixed: friendly "Note not found" alert |
+| `note.name` is null → `"null.md"` / `"null - Backlinks"` | Audit F2 | ✅ Fixed: `Untitled` fallback |
+| Report over 100k fails after note creation | Audit F3 | ✅ Fixed: Insert refused with guidance |
+| Orphan note when insert fails | Audit F4 | ✅ Fixed: best-effort `deleteNote` rollback |
+| `createNote` returns no UUID | Audit F5 | ✅ Fixed: clear contextual error, insert skipped |
+| Non-array backlink result iterated char-by-char | Audit F6 | ✅ Fixed: `Array.isArray` normalization |
+| One source failure aborts the report | Audit F7 | ✅ Fixed: per-source warning section; progress via `setStatus` |
+| Filename sanitizer gaps | Audit F8 | ✅ Fixed: control chars, trailing dots, reserved names, length |
+| DOM-only download / no try-finally | Audit F9 | ✅ Fixed: prefers `app.saveFile`; anchor fallback revokes in `finally` |
+| `alert` index return ignored | Audit F10 | ✅ Fixed: 0/1 mapped to insert/download |
+| ESLint `no-useless-escape` in tests | Audit F11 | ✅ Fixed |
+| Formatting grammar/tags/structure | Audit F12 | ✅ Fixed: `Note Tags:`, comma join, rule escaping |
+| Trailer mislabeled "Source Note" | Audit F13 | ✅ Fixed: `Target Note` |
+| Missing tests / duplicate DOM stub | Audit F14 | ✅ Fixed: 54 → 91 tests |
+| Stale bundle risk | Audit F15 | ✅ Guarded: `bundleSync.test.js` + rebuilt bundle |
+| Overstated docs | Audit F16 | ✅ Updated |
+| Non-Error error details | Audit F17 | ✅ Fixed: JSON/string fallback |
+| Loose UUID guard | Audit F18 | ✅ Fixed: string + trim check |
+| Raw HTML passthrough | Audit F19 | ✅ Documented in `SECURITY.md` |
 
 ## Notes
 
-- **No source bugs found** — all failures during generation were test-harness issues (Jest ESM requires importing `jest` from `@jest/globals`; fixed in the test files only). No source files were modified.
-- Mocks follow the factory pattern (`makeMockApp(overrides)`) and include only the `app.*` methods each module actually calls.
-- Confidence is 9/10 rather than 10/10: coverage spans happy path, edge cases, error handling, and regression across all six source files, but the internal `contextualError`/`sanitizeDownloadFilename` helpers are exercised only indirectly through their public callers.
-- ⚠️ **Reminder:** commit the `test/` files in this directory — they are the source of truth for verification before bundling.
+- Mocks follow the factory pattern (`makeMockApp(overrides)`) and include only the `app.*` methods each module calls.
+- ESLint is clean for `backlinks.js`, `lib/`, and `test/`.
+- The bundle was regenerated with `node esbuild.js 34`; `bundleSync.test.js` fails if the committed bundle drifts from source.
